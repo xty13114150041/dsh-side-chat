@@ -64,10 +64,47 @@ const PANEL_CSS = `
 
 /* ---------- 列表页：卡片式条目 ---------- */
 .dsh-sc-listpage{flex:1;min-height:0;overflow-y:auto;padding:6px 8px 12px}
-.dsh-sc-autohide{display:flex;align-items:center;gap:6px;margin:10px 4px 0;font-size:12px;color:var(--dsw-alias-label-secondary);cursor:pointer;user-select:none}
-.dsh-sc-autohide input{margin:0;accent-color:var(--dsw-alias-brand-primary);cursor:pointer}
-.dsh-sc-autohide-sub{margin:2px 4px 0 24px;font-size:11px;line-height:1.4;color:var(--dsw-alias-label-tertiary)}
 .dsh-sc-native{flex:1;min-height:0;display:flex;width:100%;min-width:0}
+/* ---------- 设置页 ---------- */
+.dsh-sc-set{flex:1;min-height:0;overflow-y:auto;padding:12px 12px 18px;display:flex;flex-direction:column;gap:12px;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--dsw-alias-label-tertiary) 35%,transparent) transparent}
+.dsh-sc-card{flex:none;border:1px solid var(--dsw-alias-border-l1);border-radius:14px;background:var(--dsw-alias-bg-layer-1);padding:13px 14px 14px}
+.dsh-sc-card-title{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--dsw-alias-label-primary);margin:0 0 3px}
+.dsh-sc-card-sub{font-size:11.5px;line-height:1.55;color:var(--dsw-alias-label-tertiary);margin:0}
+.dsh-sc-switchrow{display:flex;align-items:center;gap:12px;cursor:pointer;user-select:none}
+.dsh-sc-switchrow-text{flex:1;min-width:0}
+.dsh-sc-switchrow-name{font-size:13px;font-weight:600;color:var(--dsw-alias-label-primary)}
+.dsh-sc-switch{appearance:none;-webkit-appearance:none;flex:none;box-sizing:border-box;width:36px;height:21px;margin:0;border-radius:999px;position:relative;cursor:pointer;background:color-mix(in srgb,var(--dsw-alias-label-primary) 20%,transparent);transition:background .16s ease;outline:none}
+.dsh-sc-switch::after{content:'';position:absolute;top:2.5px;left:2.5px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.28);transition:transform .16s ease}
+.dsh-sc-switch:checked{background:var(--dsw-alias-brand-primary)}
+.dsh-sc-switch:checked::after{transform:translateX(15px)}
+.dsh-sc-switch:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}
+.dsh-sc-field{margin-top:13px}
+.dsh-sc-field-label{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:12px;font-weight:500;color:var(--dsw-alias-label-secondary);margin-bottom:7px}
+.dsh-sc-field-label small{font-size:11px;font-weight:400;color:var(--dsw-alias-label-tertiary)}
+.dsh-sc-opts{display:flex;flex-wrap:wrap;gap:6px}
+.dsh-sc-opt{box-sizing:border-box;height:26px;padding:0 11px;border-radius:999px;border:1px solid var(--dsw-alias-border-l1);background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:12px;cursor:pointer;transition:background .12s ease,border-color .12s ease,color .12s ease}
+.dsh-sc-opt:hover{border-color:var(--dsw-alias-border-l2);color:var(--dsw-alias-label-primary)}
+.dsh-sc-opt.on{border-color:var(--dsw-alias-brand-primary);color:var(--dsw-alias-brand-primary);background:color-mix(in srgb,var(--dsw-alias-brand-primary) 12%,transparent)}
+.dsh-sc-opt:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}
+.dsh-sc-field-input{box-sizing:border-box;width:100%;height:30px;padding:0 10px;margin-bottom:7px;border-radius:8px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font:inherit;font-size:12.5px;outline:none;transition:border-color .12s ease}
+.dsh-sc-field-input:focus{border-color:var(--dsw-alias-brand-primary)}
+.dsh-sc-set-select{box-sizing:border-box;width:100%;height:32px;margin-top:11px;padding:0 8px;border-radius:9px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font:inherit;font-size:12.5px;cursor:pointer;outline:none}
+.dsh-sc-set-select:hover{border-color:var(--dsw-alias-border-l2)}
+.dsh-sc-set-select:focus{border-color:var(--dsw-alias-brand-primary)}
+.dsh-sc-editor{margin-top:12px;padding:12px;border-radius:12px;border:1px dashed var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-base)}
+.dsh-sc-editor-name{font-size:13px;font-weight:600;color:var(--dsw-alias-label-primary);word-break:break-all}
+.dsh-sc-editor-sub{font-size:11px;color:var(--dsw-alias-label-tertiary);margin-top:1px}
+.dsh-sc-editor-actions{display:flex;justify-content:flex-end;gap:6px;margin-top:14px}
+.dsh-sc-mlist{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.dsh-sc-mrow{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:11px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-base);transition:border-color .12s ease}
+.dsh-sc-mrow:hover{border-color:var(--dsw-alias-border-l2)}
+.dsh-sc-mrow-main{flex:1;min-width:0}
+.dsh-sc-mrow-name{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;font-weight:600;color:var(--dsw-alias-label-primary)}
+.dsh-sc-mrow-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+.dsh-sc-mrow-btn{flex:none;height:24px;padding:0 8px;border-radius:7px;border:0;background:transparent;color:var(--dsw-alias-label-tertiary);font:inherit;font-size:12px;cursor:pointer}
+.dsh-sc-mrow-btn:hover{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary)}
+.dsh-sc-mrow-btn.danger:hover{color:var(--dsw-alias-state-error-primary)}
+.dsh-sc-set-empty{margin-top:12px;padding:14px 10px;text-align:center;white-space:pre-line;font-size:11.5px;line-height:1.6;color:var(--dsw-alias-label-tertiary);border:1px dashed var(--dsw-alias-border-l1);border-radius:11px}
 .dsh-sc-native-loading{flex:1;display:flex;align-items:center;justify-content:center;color:var(--dsw-alias-label-tertiary);font-size:12px}
 .dsh-sc-list{max-height:34%;overflow-y:auto;border-bottom:1px solid var(--dsw-alias-border-l1);padding:6px;display:flex;flex-direction:column;gap:2px;flex:none;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--dsw-alias-label-tertiary) 35%,transparent) transparent}
 .dsh-sc-listpage .dsh-sc-list{max-height:none;overflow:visible;border-bottom:0;padding:0;gap:4px}
@@ -207,6 +244,35 @@ const lastOpenSignals = new Map()
     const writeAutoHide = (value) => {
       try {
         if (window.localStorage) window.localStorage.setItem('dsh-sidechat-autohide', value ? '1' : '0')
+      } catch (err) {
+        // 存不下就算了
+      }
+    }
+    // 按模型参数（localStorage）：{ 'provider::model': { effort?: string, maxTokens?: number } }
+    const cleanModelParams = (raw) => {
+      const out = {}
+      if (!raw || typeof raw !== 'object') return out
+      for (const key of Object.keys(raw).slice(0, 200)) {
+        const item = raw[key]
+        if (!item || typeof item !== 'object' || key.indexOf('::') <= 0) continue
+        const entry = {}
+        if (typeof item.effort === 'string' && item.effort) entry.effort = item.effort.slice(0, 40)
+        if (Number.isSafeInteger(item.maxTokens) && item.maxTokens > 0 && item.maxTokens <= 10000000) entry.maxTokens = item.maxTokens
+        if (entry.effort || entry.maxTokens) out[key] = entry
+      }
+      return out
+    }
+    const readModelParams = () => {
+      try {
+        const raw = window.localStorage && window.localStorage.getItem('dsh-sidechat-modelparams')
+        return cleanModelParams(raw ? JSON.parse(raw) : {})
+      } catch (err) {
+        return {}
+      }
+    }
+    const writeModelParams = (value) => {
+      try {
+        if (window.localStorage) window.localStorage.setItem('dsh-sidechat-modelparams', JSON.stringify(cleanModelParams(value)))
       } catch (err) {
         // 存不下就算了
       }
@@ -619,6 +685,7 @@ return {
       // 列表页 / 对话页：默认列表，点某条进入对话（返回即列表）
       const [view, setView] = React.useState('list')
       const [autoHide, setAutoHide] = React.useState(readAutoHide)
+      const [modelParams, setModelParams] = React.useState(readModelParams)
       const [nativeFailed, setNativeFailed] = React.useState(nativeBroken)
       const [failedChats, setFailedChats] = React.useState({})
       // 刚新建、state 还没轮询到的对话 id（避免被「选中项不存在」的保护逻辑弹回列表）
@@ -846,7 +913,7 @@ return {
       const defaultEffort = modelInfo && modelInfo.reasoning ? modelInfo.reasoning.defaultEffort : undefined
       const effortValue = selected
         ? (selected.selection && selected.selection.reasoningEffort) || defaultEffort || ''
-        : nextEffort || defaultEffort || ''
+        : nextEffort || (modelParams[routeKey] && modelParams[routeKey].effort) || defaultEffort || ''
 
       const startRename = (c) => {
         setRenamingId(c.id)
@@ -892,6 +959,7 @@ return {
             selection: chosen,
             inherit: nextInherit === 'none' ? undefined : nextInherit,
             autoHide,
+            modelParams,
           })
           if (res && res.ok) {
             setPendingChatId(res.id)
@@ -921,13 +989,17 @@ return {
       }
       // 换模型：有选中的侧对话就切它，没有就只记下一条新建用的模型
       const pickModel = async (key) => {
+        const saved = modelParams[key]
         if (!selected) {
           setNextSelection(key)
+          // 换了模型，之前手选的推理强度不再适用：有这个模型的已存参数就用它，否则回到默认
+          setNextEffort('')
           return
         }
         const selection = parseSelection(key)
         if (!selection) return
-        if (effortValue) selection.reasoningEffort = effortValue
+        const nextEff = (saved && saved.effort) || effortValue
+        if (nextEff) selection.reasoningEffort = nextEff
         await applyRoute(selection, '模型')
       }
       // 换推理强度：同样作用于选中对话；没有选中时记给下一条新建
@@ -1107,7 +1179,7 @@ return {
       const useNative = nativeOk && view === 'chat' && Boolean(selectedId) && !failedChats[selectedId]
       nativeActiveRef.current = useNative
       const head = React.createElement('div', { className: 'dsh-sc-head' },
-        view === 'chat'
+        view !== 'list'
           ? React.createElement('button', {
               className: 'dsh-sc-btn dsh-sc-back',
               onClick: () => setView('list'),
@@ -1117,13 +1189,15 @@ return {
         React.createElement('div', { className: 'dsh-sc-head-title' },
           view === 'chat'
             ? React.createElement('span', { className: 'dsh-sc-head-chat' }, chatTitle)
-            : inline
+            : view === 'settings'
+              ? React.createElement('span', { className: 'dsh-sc-head-chat' }, '设置')
+              : inline
               ? React.createElement('span', { className: 'dsh-sc-head-sub' }, '并行会话 · 独立上下文')
               : null,
-          inline || view === 'chat'
+          inline || view !== 'list'
             ? null
             : React.createElement('span', { className: 'dsh-sc-head-name' }, '⤳ 侧边对话'),
-          inline || view === 'chat'
+          inline || view !== 'list'
             ? null
             : React.createElement('span', { className: 'dsh-sc-head-sub' }, '并行会话 · 独立上下文'),
         ),
@@ -1141,12 +1215,20 @@ return {
                 title: '归档该侧对话（按 DSH 归档逻辑：停止运行并进归档列表，可在归档里找回）',
               }, '归档'))
           : null,
-        view === 'chat' ? null : inheritPicker,
-        useNative ? null : picker,
-        useNative ? null : effortPicker,
-        view === 'chat'
-          ? null
-          : React.createElement('button', { className: 'dsh-sc-btn primary', onClick: createChat }, '＋ 新建'),
+        view === 'list' ? inheritPicker : null,
+        view === 'settings' || useNative ? null : picker,
+        view === 'settings' || useNative ? null : effortPicker,
+        view === 'list'
+          ? React.createElement('button', { className: 'dsh-sc-btn primary', onClick: createChat }, '＋ 新建')
+          : null,
+        view === 'list'
+          ? React.createElement('button', {
+              className: 'dsh-sc-btn',
+              onClick: () => setView('settings'),
+              title: '设置：自动隐藏、按模型设置参数',
+              'aria-label': '设置',
+            }, '⚙')
+          : null,
         inline ? null : React.createElement('button', {
           className: 'dsh-sc-btn',
           onClick: () => store.setMinimized(true),
@@ -1430,18 +1512,20 @@ return {
         setAutoHide(value)
         writeAutoHide(value)
       }
-      const autoHideRow = React.createElement(React.Fragment, null,
-        React.createElement('label', { className: 'dsh-sc-autohide' },
-          React.createElement('input', {
-            type: 'checkbox',
-            checked: autoHide,
-            onChange: (e) => toggleAutoHide(e.target.checked),
-          }),
-          '自动隐藏侧对话'),
-        React.createElement('div', { className: 'dsh-sc-autohide-sub' },
-          autoHide
-            ? '侧对话不会出现在 DSH 的会话列表里'
-            : '侧对话会像普通会话一样出现在会话列表里'))
+      const commitModelParams = (next) => {
+        setModelParams(next)
+        writeModelParams(next)
+      }
+      const settingsPage = view === 'settings'
+        ? React.createElement(SettingsPage, {
+            models,
+            params: modelParams,
+            onParams: commitModelParams,
+            autoHide,
+            onAutoHide: toggleAutoHide,
+          })
+        : null
+      const listPage = view === 'list' ? React.createElement('div', { className: 'dsh-sc-listpage' }, list) : null
 
       const nativeBody = useNative
         ? React.createElement(NativeChat, {
@@ -1477,7 +1561,8 @@ return {
       if (inline) {
         return React.createElement('div', { className: 'dsh-sc-tabbody' },
           head,
-          view === 'chat' ? null : React.createElement('div', { className: 'dsh-sc-listpage' }, list, autoHideRow),
+          listPage,
+          settingsPage,
           noticeBar,
           selectedError,
           useNative ? nativeBody : view === 'chat' ? body : null,
@@ -1495,12 +1580,192 @@ return {
       },
         resizer,
         head,
-        view === 'chat' ? null : React.createElement('div', { className: 'dsh-sc-listpage' }, list, autoHideRow),
+        listPage,
+        settingsPage,
         noticeBar,
         selectedError,
         view === 'chat' ? body : null,
         view === 'chat' ? foot : null,
       )
+    }
+
+    /**
+     * 设置页：通用开关 + 按模型参数。
+     * 参数存在浏览器本地（localStorage），新建侧对话 / 切换模型时按模型套用：
+     *   推理强度 —— 新建时写进路由；切换已有侧对话的模型时同样套用；
+     *   输出上限 —— 只在新建时生效（DSH 的输出上限在 agent 创建后不能再改）。
+     */
+    const TOKEN_PRESETS = [4096, 8192, 16384, 32768, 65536]
+    const tokenText = (n) => (n >= 1024 && n % 1024 === 0 ? (n / 1024) + 'K' : String(n))
+    function SettingsPage(p) {
+      const models = p.models
+      const params = p.params
+      const [editKey, setEditKey] = React.useState('')
+      const [info, setInfo] = React.useState(null)
+      const [effort, setEffort] = React.useState('')
+      const [maxText, setMaxText] = React.useState('')
+
+      const nameOfKey = (key) => {
+        const at = key.indexOf('::')
+        const provider = key.slice(0, at)
+        const id = key.slice(at + 2)
+        for (const group of models) {
+          if (group.provider !== provider) continue
+          const found = group.models.find((m) => m.id === id)
+          if (found) return { name: found.name || id, provider: group.name || provider }
+        }
+        return { name: id, provider }
+      }
+
+      const startEdit = (key) => {
+        const saved = key ? params[key] : undefined
+        setEditKey(key)
+        setEffort((saved && saved.effort) || '')
+        setMaxText(saved && saved.maxTokens ? String(saved.maxTokens) : '')
+      }
+
+      // 编辑中的模型：按需查它的推理档位
+      React.useEffect(() => {
+        setInfo(null)
+        const at = editKey.indexOf('::')
+        if (at <= 0) return undefined
+        let alive = true
+        host.call('sidechat/model-info', { provider: editKey.slice(0, at), model: editKey.slice(at + 2) })
+          .then((res) => { if (alive) setInfo(res && res.ok ? (res.info || {}) : {}) })
+          .catch(() => { if (alive) setInfo({}) })
+        return () => { alive = false }
+      }, [editKey])
+
+      const efforts = info && info.reasoning && Array.isArray(info.reasoning.efforts) ? info.reasoning.efforts : []
+      const defaultEffort = info && info.reasoning ? info.reasoning.defaultEffort : undefined
+      const maxValue = maxText.trim() === '' ? undefined : Number(maxText)
+      const maxValid = maxValue === undefined || (Number.isSafeInteger(maxValue) && maxValue > 0 && maxValue <= 10000000)
+
+      const save = () => {
+        if (!editKey || !maxValid) return
+        const next = Object.assign({}, params)
+        const entry = {}
+        if (effort) entry.effort = effort
+        if (maxValue !== undefined) entry.maxTokens = maxValue
+        if (entry.effort || entry.maxTokens) next[editKey] = entry
+        else delete next[editKey]
+        p.onParams(next)
+        startEdit('')
+      }
+      const remove = (key) => {
+        const next = Object.assign({}, params)
+        delete next[key]
+        p.onParams(next)
+        if (editKey === key) startEdit('')
+      }
+
+      const savedKeys = Object.keys(params)
+      const editing = editKey ? nameOfKey(editKey) : null
+
+      const switchRow = React.createElement('label', { className: 'dsh-sc-switchrow' },
+        React.createElement('span', { className: 'dsh-sc-switchrow-text' },
+          React.createElement('div', { className: 'dsh-sc-switchrow-name' }, '自动隐藏侧对话'),
+          React.createElement('p', { className: 'dsh-sc-card-sub' },
+            p.autoHide ? '侧对话不会出现在 DSH 的会话列表里' : '侧对话会像普通会话一样出现在会话列表里')),
+        React.createElement('input', {
+          type: 'checkbox',
+          className: 'dsh-sc-switch',
+          checked: p.autoHide,
+          onChange: (e) => p.onAutoHide(e.target.checked),
+        }))
+
+      const editor = editing
+        ? React.createElement('div', { className: 'dsh-sc-editor' },
+            React.createElement('div', { className: 'dsh-sc-editor-name' }, editing.name),
+            React.createElement('div', { className: 'dsh-sc-editor-sub' }, editing.provider),
+            React.createElement('div', { className: 'dsh-sc-field' },
+              React.createElement('div', { className: 'dsh-sc-field-label' },
+                '推理强度',
+                React.createElement('small', null, info === null ? '读取中…' : efforts.length ? '留空 = 跟随模型默认' : '')),
+              efforts.length
+                ? React.createElement('div', { className: 'dsh-sc-opts' },
+                    React.createElement('button', {
+                      className: 'dsh-sc-opt' + (effort === '' ? ' on' : ''),
+                      onClick: () => setEffort(''),
+                    }, defaultEffort ? '默认（' + defaultEffort + '）' : '默认'),
+                    efforts.map((e) => React.createElement('button', {
+                      key: e.id,
+                      className: 'dsh-sc-opt' + (effort === e.id ? ' on' : ''),
+                      onClick: () => setEffort(e.id),
+                    }, e.name || e.id)))
+                : info === null
+                  ? null
+                  : React.createElement('div', { className: 'dsh-sc-card-sub' }, '这个模型没有可调的推理强度')),
+            React.createElement('div', { className: 'dsh-sc-field' },
+              React.createElement('div', { className: 'dsh-sc-field-label' },
+                '输出上限（tokens）',
+                React.createElement('small', null, '留空 = 跟随主对话 · 仅新建时生效')),
+              React.createElement('input', {
+                className: 'dsh-sc-field-input',
+                inputMode: 'numeric',
+                placeholder: '例如 8192',
+                value: maxText,
+                style: maxValid ? undefined : { borderColor: 'var(--dsw-alias-state-error-primary)' },
+                onChange: (e) => setMaxText(e.target.value.replace(/[^0-9]/g, '')),
+              }),
+              React.createElement('div', { className: 'dsh-sc-opts' },
+                TOKEN_PRESETS.map((n) => React.createElement('button', {
+                  key: n,
+                  className: 'dsh-sc-opt' + (maxValue === n ? ' on' : ''),
+                  onClick: () => setMaxText(String(n)),
+                }, tokenText(n))))),
+            React.createElement('div', { className: 'dsh-sc-editor-actions' },
+              React.createElement('button', { className: 'dsh-sc-btn', onClick: () => startEdit('') }, '取消'),
+              React.createElement('button', {
+                className: 'dsh-sc-btn primary',
+                onClick: save,
+                disabled: !maxValid,
+              }, '保存')))
+        : null
+
+      const picker = models.length === 0
+        ? React.createElement('div', { className: 'dsh-sc-set-empty' }, '暂时拿不到模型目录，稍后再来')
+        : React.createElement('select', {
+            className: 'dsh-sc-set-select',
+            'aria-label': '选择要设置参数的模型',
+            value: '',
+            onChange: (e) => {
+              if (e.target.value) startEdit(e.target.value)
+            },
+          },
+            React.createElement('option', { value: '' }, '＋ 选择一个模型来设置参数…'),
+            models.map((group) => React.createElement('optgroup', { key: 'provider:' + group.provider, label: group.name },
+              group.models.map((model) => React.createElement('option', {
+                key: group.provider + '::' + model.id,
+                value: group.provider + '::' + model.id,
+              }, model.name + (params[group.provider + '::' + model.id] ? '  ✓' : ''))))))
+
+      const savedList = savedKeys.length === 0
+        ? (editing ? null : React.createElement('div', { className: 'dsh-sc-set-empty' },
+            '还没有给任何模型单独设置参数\n没设置的模型照旧跟随主对话 / 模型默认'))
+        : React.createElement('div', { className: 'dsh-sc-mlist' },
+            savedKeys.map((key) => {
+              const label = nameOfKey(key)
+              const item = params[key]
+              return React.createElement('div', { key, className: 'dsh-sc-mrow' },
+                React.createElement('div', { className: 'dsh-sc-mrow-main' },
+                  React.createElement('span', { className: 'dsh-sc-mrow-name', title: label.provider + ' / ' + label.name }, label.name),
+                  React.createElement('div', { className: 'dsh-sc-mrow-tags' },
+                    item.effort ? React.createElement('span', { className: 'dsh-sc-chip' }, '推理 ' + item.effort) : null,
+                    item.maxTokens ? React.createElement('span', { className: 'dsh-sc-chip' }, '输出 ' + tokenText(item.maxTokens)) : null)),
+                React.createElement('button', { className: 'dsh-sc-mrow-btn', onClick: () => startEdit(key) }, '编辑'),
+                React.createElement('button', { className: 'dsh-sc-mrow-btn danger', title: '清除这个模型的参数', onClick: () => remove(key) }, '清除'))
+            }))
+
+      return React.createElement('div', { className: 'dsh-sc-set' },
+        React.createElement('div', { className: 'dsh-sc-card' }, switchRow),
+        React.createElement('div', { className: 'dsh-sc-card' },
+          React.createElement('div', { className: 'dsh-sc-card-title' }, '按模型设置参数'),
+          React.createElement('p', { className: 'dsh-sc-card-sub' },
+            '给不同模型各记一套默认参数：新建侧对话、或把侧对话切到这个模型时自动套用。'),
+          picker,
+          editor,
+          savedList))
     }
 
     /** 官方右侧栏 tab 正文：复用同一套内容，只是不再浮在页面上。 */

@@ -324,6 +324,21 @@ function createSideChatService(services, config) {
     }
   }
 
+  /** 按模型参数规范化（来自客户端设置页）：只认 'provider::model' → { effort?, maxTokens? }。 */
+  function cleanModelParams(raw) {
+    const out = {}
+    if (!raw || typeof raw !== 'object') return out
+    for (const key of Object.keys(raw).slice(0, 200)) {
+      const item = raw[key]
+      if (!item || typeof item !== 'object' || key.indexOf('::') <= 0) continue
+      const entry = {}
+      if (typeof item.effort === 'string' && item.effort) entry.effort = item.effort.slice(0, 40)
+      if (Number.isSafeInteger(item.maxTokens) && item.maxTokens > 0 && item.maxTokens <= 10000000) entry.maxTokens = item.maxTokens
+      if (entry.effort || entry.maxTokens) out[key] = entry
+    }
+    return out
+  }
+
   /** 选择项规范化：provider/model 必须都在，reasoningEffort 可选。 */
   function normalizeSelection(value) {
     if (!value || typeof value !== 'object') return undefined
@@ -780,7 +795,7 @@ function createSideChatService(services, config) {
   /** 创建一条侧对话：真实 agent 会话，继承主会话组合；模型默认继承主会话，也可指定。
    *  inherit = 'recent' | 'full'（或 true）时，把主对话的对话文字作为背景注入；
    *  工具调用不继承。 */
-  async function open(mainSessionId, firstMessage, selection, inherit, wantAutoHide) {
+  async function open(mainSessionId, firstMessage, selection, inherit, wantAutoHide, modelParams) {
     setAutoHide(wantAutoHide)
     const mainAgent = agents.get(mainSessionId)
     if (!mainAgent) return { ok: false, error: '主会话不在线' }
@@ -817,7 +832,28 @@ function createSideChatService(services, config) {
         reasoningEffort: mainOptions.reasoningEffort,
       })
     }
-    const initialSelection = normalizeSelection(selection) || inheritedSelection
+    const explicitSelection = normalizeSelection(selection)
+    let initialSelection = explicitSelection || inheritedSelection
+    // 按模型参数（设置页里存的）：推理强度只在用户没手选时套用；输出上限覆盖主会话的
+    let savedMaxTokens
+    const savedParams = initialSelection ? cleanModelParams(modelParams)[initialSelection.provider + '::' + initialSelection.model] : undefined
+    if (savedParams) {
+      savedMaxTokens = savedParams.maxTokens
+      if (savedParams.effort && !(explicitSelection && explicitSelection.reasoningEffort)) {
+        // 已存的档位可能对不上模型当前的档位表（模型换了版本等）：查得到档位表且不在里面就忽略
+        let valid = true
+        try {
+          const detail = await modelInfo(initialSelection.provider, initialSelection.model)
+          const efforts = detail && detail.info && detail.info.reasoning && Array.isArray(detail.info.reasoning.efforts)
+            ? detail.info.reasoning.efforts
+            : []
+          if (efforts.length && !efforts.some((item) => item && item.id === savedParams.effort)) valid = false
+        } catch (err) {
+          valid = true
+        }
+        if (valid) initialSelection = Object.assign({}, initialSelection, { reasoningEffort: savedParams.effort })
+      }
+    }
     // 主会话可能完全依赖默认路由（options 里没有 provider/model、model.current() 也拿不到完整选择）：
     // 这种时候不要写死这两个字段，交给 agents.create 的默认值，避免解构时抛错。
     const initialRoute = initialSelection === undefined
@@ -840,7 +876,9 @@ function createSideChatService(services, config) {
       },
       agentOptions: {
         ...initialRoute,
-        ...mainOptions.maxTokens === undefined ? {} : { maxTokens: mainOptions.maxTokens },
+        ...savedMaxTokens !== undefined
+          ? { maxTokens: savedMaxTokens }
+          : mainOptions.maxTokens === undefined ? {} : { maxTokens: mainOptions.maxTokens },
       },
       setup: (agentCtx) => {
         if (!agentPresets) return undefined
@@ -1370,7 +1408,7 @@ return {
       const firstMessage = args && typeof args.firstMessage === 'string' ? args.firstMessage : ''
       if (!mainSessionId) return { ok: false, error: '缺少主会话 ID' }
       // inherit 可以是 'recent' / 'full'（旧调用方传 true 视为 recent）
-      return sideChat.open(mainSessionId, firstMessage, args && args.selection, args && args.inherit, args && args.autoHide)
+      return sideChat.open(mainSessionId, firstMessage, args && args.selection, args && args.inherit, args && args.autoHide, args && args.modelParams)
     })
     // 可切换的模型目录（按 provider 分组；服务缺失时返回空列表）
     registerRpc('sidechat/models', () => sideChat.modelCatalog())

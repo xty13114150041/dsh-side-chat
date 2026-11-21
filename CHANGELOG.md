@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- **设置页 + 按模型设置参数**：列表页头部新增 ⚙ 设置页；「自动隐藏侧对话」从列表底部移到设置页（开关样式）。可给每个模型单独记推理强度与输出上限（存浏览器本地）：新建侧对话（含「跟随主对话」时的最终模型）与切换已有侧对话的模型时自动套用；手选的推理强度优先，档位表里没有的档位忽略；输出上限仅新建时生效（DSH 创建 agent 后不能再改）。宿主 `sidechat/open` 新增 `modelParams` 参数。
+
 - **右侧栏集成**：面板改为注册为官方右侧栏 tab（`sidebarRightTabs.register` + `sidebar.right.pane.tab` 席位），不再浮在主对话之上；「开始」页新增「侧边对话」入口（`guide`）。右侧栏服务缺失时自动退回原浮层面板。
 - **会话解析修复**：`shell.overlay` 的 standardProps 没有 `sessionId`，改为按 `useSessions` 快照取「主视图」会话（对齐 ui-layout 的做法），修复「＋ 新建」永远提示“请先打开一个会话”、`/side` 不自动开面板的问题。
 - **macOS 适配**：面板改为浮层卡片（右上/下方内缩 12px、圆角、菜单材质 + backdrop-filter、elevation 阴影）；补 `-webkit-app-region:no-drag` 与 `data-window-drag-exclude`，避免点按钮变成拖窗口；输入框 Enter 增加 IME 组词判断。
