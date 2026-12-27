@@ -154,10 +154,12 @@ window.__ModuleLoader__.load({
     // styles shim：动态 runner 的 styles.insert 在静态路径不存在，改 DOM 注入
     const styles = {
       insert(css) {
+        for (const previous of document.querySelectorAll('style[data-plugin="dsh-side-chat"]')) previous.remove()
         const tag = document.createElement('style')
         tag.setAttribute('data-plugin', 'dsh-side-chat')
         tag.textContent = css
         document.head.appendChild(tag)
+        return () => tag.remove()
       },
     }
 

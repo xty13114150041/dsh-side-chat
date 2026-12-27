@@ -13,7 +13,7 @@
 
 const PANEL_CSS = `
 #dsh-sidechat-toggle{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;cursor:pointer;background:none;border:none;color:var(--dsw-alias-label-secondary);font-size:14px;border-radius:8px}
-#dsh-sidechat-toggle:hover{color:var(--dsw-alias-label-primary);background:var(--dsw-alias-bg-layer-1)}
+#dsh-sidechat-toggle:hover{color:var(--dsw-alias-label-primary);background:var(--dsw-alias-interactive-bg-hover)}
 #dsh-sidechat-toggle:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}
 #dsh-sidechat-panel{position:fixed;top:max(12px,var(--dsh-frame-overlay-top,12px));right:12px;bottom:12px;width:380px;max-width:calc(100vw - 24px);min-width:min(300px,calc(100vw - 24px));z-index:1200;pointer-events:auto;-webkit-app-region:no-drag;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;background:var(--dsw-specific-menu);backdrop-filter:var(--dsw-menu-backdrop-filter);-webkit-backdrop-filter:var(--dsw-menu-backdrop-filter);color:var(--dsw-alias-label-primary);border:0;border-radius:var(--dsw-radius-lg);--dsw-elevation-stroke-color:var(--dsw-alias-border-l1);box-shadow:var(--dsw-elevation-prominent);font-size:13px;animation:dsh-sc-in .18s ease-out}
 .dsh-sc-resizer{position:absolute;left:0;top:0;bottom:0;width:6px;cursor:ew-resize;touch-action:none;z-index:5}
@@ -22,10 +22,15 @@ const PANEL_CSS = `
 #dsh-sidechat-panel.dragging{user-select:none}
 #dsh-sidechat-panel :is(button,input,a,[role=button]){-webkit-app-region:no-drag}
 /* 官方右侧栏里的形态：一列页面，不是浮在页面上的卡片（与右栏自己的底色/字号一致）。 */
-.dsh-sc-tabbody{display:flex;flex-direction:column;height:100%;min-height:0;color:var(--dsw-alias-label-primary);font-size:13px}
-.dsh-sc-tabbody .dsh-sc-head{padding:10px 12px}
+.dsh-sc-tabbody{display:flex;flex-direction:column;height:100%;min-width:0;min-height:0;color:var(--dsw-alias-label-primary);font-size:13px;line-height:20px}
+.dsh-sc-tabbody .dsh-sc-head{padding:4px 10px;min-height:38px;box-sizing:border-box;border-color:var(--dsw-alias-border-l4,var(--dsw-alias-border-l1))}
 .dsh-sc-tabbody .dsh-sc-msg{padding:12px 12px}
 .dsh-sc-tabbody .dsh-sc-list{max-height:36%}
+.dsh-sc-draft-tools{display:flex;flex:none;align-self:flex-end;gap:2px;padding:4px 8px}
+.dsh-sc-draft-tools .dsh-sc-btn{width:28px;padding:0}
+.dsh-sc-draft-empty{position:absolute;inset:0 0 110px;display:grid;place-content:center;justify-items:center;gap:6px;padding:8px 16px;text-align:center;color:var(--dsw-alias-label-secondary);pointer-events:none}
+.dsh-sc-draft-empty strong{font-size:16px;line-height:24px;font-weight:500;color:var(--dsw-alias-label-primary)}
+.dsh-sc-draft-note{margin:0 6px 6px;color:var(--dsw-alias-label-secondary);font-size:12px}
 .dsh-sc-pill{position:fixed;right:12px;bottom:16px;z-index:1200;pointer-events:auto;-webkit-app-region:no-drag;display:flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;background:var(--dsw-specific-menu);backdrop-filter:var(--dsw-menu-backdrop-filter);-webkit-backdrop-filter:var(--dsw-menu-backdrop-filter);color:var(--dsw-alias-label-primary);border:0;--dsw-elevation-stroke-color:var(--dsw-alias-border-l1);box-shadow:var(--dsw-elevation-prominent);cursor:pointer;font-size:12px;font-weight:500;animation:dsh-sc-in .15s ease-out}
 .dsh-sc-pill:hover{color:var(--dsw-alias-brand-primary)}
 .dsh-sc-pill-count{color:var(--dsw-alias-label-tertiary);font-weight:400}
@@ -33,25 +38,28 @@ const PANEL_CSS = `
 #dsh-sidechat-panel *{box-sizing:border-box}
 
 /* ---------- head：标题区 + 控件区分层；控件统一 26px 高、8px 圆角 ---------- */
-.dsh-sc-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 12px;border-bottom:1px solid var(--dsw-alias-border-l1);flex:none}
-.dsh-sc-head-title{font-weight:600;font-size:13px;line-height:1.3;flex:1 1 140px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.dsh-sc-head{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:10px 12px;border-bottom:1px solid var(--dsw-alias-border-l1);flex:none}
+.dsh-sc-head-title{font-size:13px;line-height:20px;flex:1 1 48px;display:flex;flex-direction:column;gap:2px;min-width:0}
 .dsh-sc-head-name{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600}
 .dsh-sc-head-chat{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:600;color:var(--dsw-alias-label-primary)}
 .dsh-sc-head-sub{color:var(--dsw-alias-label-tertiary);font-size:11px;font-weight:400;line-height:1.3}
-.dsh-sc-head>.dsh-sc-select{height:26px}
+.dsh-sc-section-label{color:var(--dsw-alias-label-secondary)}
+.dsh-sc-btn svg,.dsh-sc-options-toggle svg,.dsh-sc-item-open svg,#dsh-sidechat-toggle svg,.dsh-sc-rename svg{display:block;flex:none}
+.dsh-sc-btn.dsh-sc-new{height:28px;font-size:13px;padding:0 7px}
+.dsh-sc-back,.dsh-sc-btn.dsh-sc-icon{width:28px;height:28px;padding:0}
 
 /* ---------- 按钮：次要 = 透明底 + hover 浅底；主要 = 品牌色实底 ---------- */
-.dsh-sc-btn{box-sizing:border-box;flex:none;display:inline-flex;align-items:center;justify-content:center;gap:4px;height:26px;padding:0 10px;cursor:pointer;border:1px solid transparent;background:transparent;color:var(--dsw-alias-label-secondary);border-radius:8px;font:inherit;font-size:12px;line-height:1;white-space:nowrap;transition:background .12s ease,color .12s ease,border-color .12s ease}
-.dsh-sc-btn:hover:not(:disabled){background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary)}
+.dsh-sc-btn{box-sizing:border-box;flex:none;display:inline-flex;align-items:center;justify-content:center;gap:4px;height:28px;padding:0 10px;cursor:pointer;border:1px solid transparent;background:transparent;color:var(--dsw-alias-label-secondary);border-radius:var(--dsw-radius-sm,6px);font:inherit;font-size:12px;line-height:1;white-space:nowrap;transition:background .12s ease,color .12s ease,border-color .12s ease}
+.dsh-sc-btn:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-primary)}
 .dsh-sc-btn:active:not(:disabled){background:var(--dsw-alias-bg-layer-2)}
 .dsh-sc-btn:disabled{opacity:.45;cursor:default}
 .dsh-sc-btn:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}
-.dsh-sc-head>.dsh-sc-btn:not(.primary):not(.dsh-sc-back){width:26px;padding:0;font-size:13px}
-.dsh-sc-back{width:26px;padding:0;font-size:14px}
-.dsh-sc-head>.dsh-sc-btn.wide:not(.primary):not(.dsh-sc-back){width:auto;padding:0 8px;font-size:12px}
+.dsh-sc-head>.dsh-sc-btn:not(.primary):not(.dsh-sc-back):not(.dsh-sc-new){width:28px;padding:0;font-size:13px}
+.dsh-sc-btn:disabled{color:var(--dsw-alias-label-tertiary)}
+.dsh-sc-head>.dsh-sc-btn.wide:not(.primary):not(.dsh-sc-back){width:auto;padding:0 8px;font-size:13px}
 .dsh-sc-btn.primary{height:26px;padding:0 12px;background:var(--dsw-alias-brand-primary);border-color:var(--dsw-alias-brand-primary);color:var(--dsw-alias-label-on-color);font-weight:500}
 .dsh-sc-btn.primary:hover:not(:disabled){filter:brightness(1.08);background:var(--dsw-alias-brand-primary);color:var(--dsw-alias-label-on-color)}
-.dsh-sc-select{flex:none;height:26px;max-width:120px;box-sizing:border-box;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);border:1px solid var(--dsw-alias-border-l1);border-radius:8px;padding:0 22px 0 8px;font:inherit;font-size:12px;cursor:pointer;outline:none;transition:border-color .12s ease}
+.dsh-sc-select{flex:none;height:26px;min-width:0;max-width:150px;box-sizing:border-box;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);border:1px solid var(--dsw-alias-border-l1);border-radius:8px;padding:0 4px 0 8px;font:inherit;font-size:12px;cursor:pointer;outline:none;transition:border-color .12s ease}
 .dsh-sc-select:hover{border-color:var(--dsw-alias-border-l2)}
 .dsh-sc-select:focus{border-color:var(--dsw-alias-brand-primary)}
 .dsh-sc-select-effort{max-width:92px}
@@ -63,20 +71,32 @@ const PANEL_CSS = `
 .dsh-sc-think-body{margin-top:2px;color:var(--dsw-alias-label-secondary);font-size:12px;white-space:pre-wrap;line-height:1.5;max-height:240px;overflow-y:auto}
 
 /* ---------- 列表页：卡片式条目 ---------- */
-.dsh-sc-listpage{flex:1;min-height:0;overflow-y:auto;padding:6px 8px 12px}
-.dsh-sc-native{flex:1;min-height:0;display:flex;width:100%;min-width:0}
+.dsh-sc-listpage{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;padding:4px 8px 12px}
+.dsh-sc-options{flex:none;padding:0 4px}
+.dsh-sc-options-toggle{list-style:none;display:flex;align-items:center;gap:6px;min-height:28px;padding:0 5px;color:var(--dsw-alias-label-secondary);cursor:pointer;border-radius:var(--dsw-radius-sm,6px);font-size:12px}
+.dsh-sc-options-toggle::-webkit-details-marker{display:none}
+.dsh-sc-options-toggle:hover{background:var(--dsw-alias-interactive-bg-hover)}
+.dsh-sc-options[open] .dsh-sc-options-toggle svg{transform:rotate(90deg)}
+.dsh-sc-option-value{margin-inline-start:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--dsw-alias-label-tertiary)}
+.dsh-sc-option-fields{display:flex;flex-wrap:wrap;gap:8px;min-width:0;margin:0;padding:6px 6px 10px;border:0}
+.dsh-sc-option-fields label{display:flex;flex:1 1 100px;min-width:0;flex-direction:column;gap:3px;font-size:12px;color:var(--dsw-alias-label-secondary)}
+.dsh-sc-option-fields .dsh-sc-select{width:100%;max-width:none;height:28px}
+.dsh-sc-options-toggle:focus-visible,.dsh-sc-item-open:focus-visible,.dsh-sc-rename:focus-visible{outline:2px solid var(--dsw-alias-state-business-primary,var(--dsw-alias-brand-primary));outline-offset:-2px}
+.dsh-sc-list-empty{flex:1;min-height:132px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;padding:16px;color:var(--dsw-alias-label-tertiary);font-size:12px}
+.dsh-sc-list-empty strong{font-size:14px;font-weight:500;color:var(--dsw-alias-label-primary)}
+.dsh-sc-native{position:relative;flex:1;min-height:0;display:flex;width:100%;min-width:0}
 /* ---------- 设置页 ---------- */
 .dsh-sc-set{flex:1;min-height:0;overflow-y:auto;padding:12px 12px 18px;display:flex;flex-direction:column;gap:12px;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--dsw-alias-label-tertiary) 35%,transparent) transparent}
-.dsh-sc-card{flex:none;border:1px solid var(--dsw-alias-border-l1);border-radius:14px;background:var(--dsw-alias-bg-layer-1);padding:13px 14px 14px}
+.dsh-sc-card{flex:none;padding:6px 0 14px;border-bottom:1px solid var(--dsw-alias-border-l4,var(--dsw-alias-border-l1))}.dsh-sc-card:last-child{border-bottom:0}
 .dsh-sc-card-title{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--dsw-alias-label-primary);margin:0 0 3px}
 .dsh-sc-card-sub{font-size:11.5px;line-height:1.55;color:var(--dsw-alias-label-tertiary);margin:0}
 .dsh-sc-switchrow{display:flex;align-items:center;gap:12px;cursor:pointer;user-select:none}
 .dsh-sc-switchrow-text{flex:1;min-width:0}
 .dsh-sc-switchrow-name{font-size:13px;font-weight:600;color:var(--dsw-alias-label-primary)}
-.dsh-sc-switch{appearance:none;-webkit-appearance:none;flex:none;box-sizing:border-box;width:36px;height:21px;margin:0;border-radius:999px;position:relative;cursor:pointer;background:color-mix(in srgb,var(--dsw-alias-label-primary) 20%,transparent);transition:background .16s ease;outline:none}
-.dsh-sc-switch::after{content:'';position:absolute;top:2.5px;left:2.5px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.28);transition:transform .16s ease}
+.dsh-sc-switch{appearance:none;-webkit-appearance:none;flex:none;box-sizing:border-box;width:36px;height:20px;margin:0;border-radius:999px;position:relative;cursor:pointer;background:var(--dsw-alias-border-l3);transition:background .16s ease;outline:none}
+.dsh-sc-switch::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--dsw-alias-switch-thumb);transition:transform .16s ease}
 .dsh-sc-switch:checked{background:var(--dsw-alias-brand-primary)}
-.dsh-sc-switch:checked::after{transform:translateX(15px)}
+.dsh-sc-switch:checked::after{transform:translateX(16px);background:var(--dsw-alias-label-primary-foreground)}
 .dsh-sc-switch:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}
 .dsh-sc-field{margin-top:13px}
 .dsh-sc-field-label{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:12px;font-weight:500;color:var(--dsw-alias-label-secondary);margin-bottom:7px}
@@ -91,36 +111,35 @@ const PANEL_CSS = `
 .dsh-sc-set-select{box-sizing:border-box;width:100%;height:32px;margin-top:11px;padding:0 8px;border-radius:9px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font:inherit;font-size:12.5px;cursor:pointer;outline:none}
 .dsh-sc-set-select:hover{border-color:var(--dsw-alias-border-l2)}
 .dsh-sc-set-select:focus{border-color:var(--dsw-alias-brand-primary)}
-.dsh-sc-editor{margin-top:12px;padding:12px;border-radius:12px;border:1px dashed var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-base)}
+.dsh-sc-editor{margin-top:12px;padding:10px 0;border-block:1px solid var(--dsw-alias-border-l4,var(--dsw-alias-border-l1))}
 .dsh-sc-editor-name{font-size:13px;font-weight:600;color:var(--dsw-alias-label-primary);word-break:break-all}
 .dsh-sc-editor-sub{font-size:11px;color:var(--dsw-alias-label-tertiary);margin-top:1px}
 .dsh-sc-editor-actions{display:flex;justify-content:flex-end;gap:6px;margin-top:14px}
 .dsh-sc-mlist{display:flex;flex-direction:column;gap:6px;margin-top:12px}
-.dsh-sc-mrow{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:11px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-base);transition:border-color .12s ease}
-.dsh-sc-mrow:hover{border-color:var(--dsw-alias-border-l2)}
+.dsh-sc-mrow{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:var(--dsw-radius-md,8px)}
+.dsh-sc-mrow:hover{background:var(--dsw-alias-interactive-bg-hover)}
 .dsh-sc-mrow-main{flex:1;min-width:0}
 .dsh-sc-mrow-name{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;font-weight:600;color:var(--dsw-alias-label-primary)}
 .dsh-sc-mrow-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
 .dsh-sc-mrow-btn{flex:none;height:24px;padding:0 8px;border-radius:7px;border:0;background:transparent;color:var(--dsw-alias-label-tertiary);font:inherit;font-size:12px;cursor:pointer}
 .dsh-sc-mrow-btn:hover{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary)}
 .dsh-sc-mrow-btn.danger:hover{color:var(--dsw-alias-state-error-primary)}
-.dsh-sc-set-empty{margin-top:12px;padding:14px 10px;text-align:center;white-space:pre-line;font-size:11.5px;line-height:1.6;color:var(--dsw-alias-label-tertiary);border:1px dashed var(--dsw-alias-border-l1);border-radius:11px}
+.dsh-sc-set-empty{margin-top:12px;padding:14px 10px;text-align:center;white-space:pre-line;font-size:11.5px;line-height:1.6;color:var(--dsw-alias-label-tertiary)}
 .dsh-sc-native-loading{flex:1;display:flex;align-items:center;justify-content:center;color:var(--dsw-alias-label-tertiary);font-size:12px}
 .dsh-sc-list{max-height:34%;overflow-y:auto;border-bottom:1px solid var(--dsw-alias-border-l1);padding:6px;display:flex;flex-direction:column;gap:2px;flex:none;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--dsw-alias-label-tertiary) 35%,transparent) transparent}
-.dsh-sc-listpage .dsh-sc-list{max-height:none;overflow:visible;border-bottom:0;padding:0;gap:4px}
-.dsh-sc-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;cursor:pointer;border:1px solid transparent;transition:background .12s ease,border-color .12s ease}
-.dsh-sc-item:hover{background:var(--dsw-alias-bg-layer-1)}
-.dsh-sc-item.sel{background:var(--dsw-alias-bg-layer-2);border-color:var(--dsw-alias-border-l1)}
-.dsh-sc-item-title{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;column-gap:4px;row-gap:3px}
-.dsh-sc-item-name{flex:1 1 0;min-width:0;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500;font-size:13px;line-height:20px;color:var(--dsw-alias-label-primary)}
-.dsh-sc-item-tag{display:inline-block;vertical-align:middle;margin-left:6px;padding:0 6px;line-height:15px;border-radius:4px;font-size:10px;font-weight:400;color:var(--dsw-alias-label-tertiary);background:color-mix(in srgb,var(--dsw-alias-label-primary) 6%,transparent)}
-.dsh-sc-item-preview{flex:0 0 100%;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--dsw-alias-label-tertiary);font-size:11.5px;line-height:1.4}
-.dsh-sc-rename{flex:none;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;background:transparent;border:0;border-radius:6px;color:var(--dsw-alias-label-tertiary);font-size:12px;cursor:pointer;opacity:0;transition:opacity .12s ease,color .12s ease,background .12s ease}
-.dsh-sc-item:hover .dsh-sc-rename,.dsh-sc-item.sel .dsh-sc-rename{opacity:1}
-.dsh-sc-rename:hover{color:var(--dsw-alias-label-primary);background:var(--dsw-alias-bg-layer-2)}
-.dsh-sc-rename-input{flex:1 1 0;min-width:0;height:24px;font:inherit;font-size:13px;font-weight:500;color:var(--dsw-alias-label-primary);background:var(--dsw-alias-bg-base);border:1px solid var(--dsw-alias-brand-primary);border-radius:6px;padding:0 6px;outline:none}
-.dsh-sc-chip{flex:none;display:inline-flex;align-items:center;gap:5px;height:20px;font-size:11px;line-height:1;color:var(--dsw-alias-label-secondary);background:color-mix(in srgb,var(--dsw-alias-label-primary) 6%,transparent);border-radius:999px;padding:0 8px;white-space:nowrap}
-.dsh-sc-chip.error{color:var(--dsw-alias-state-error-primary);background:color-mix(in srgb,var(--dsw-alias-state-error-primary) 12%,transparent)}
+.dsh-sc-listpage .dsh-sc-list{max-height:none;overflow:visible;border:0;padding:0;margin-top:4px;gap:2px}
+.dsh-sc-item{display:flex;align-items:center;gap:2px;min-height:44px;padding:0 4px 0 0;border-radius:var(--dsw-radius-md,8px)}
+.dsh-sc-item:hover,.dsh-sc-item.sel{background:var(--dsw-alias-interactive-bg-hover)}
+.dsh-sc-item-open{display:flex;align-items:center;gap:8px;flex:1;min-width:0;min-height:44px;padding:4px 6px 4px 9px;border:0;border-radius:inherit;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;text-align:start;cursor:pointer}
+.dsh-sc-item-title{display:flex;flex:1;min-width:0;flex-direction:column}
+.dsh-sc-item-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;line-height:20px;color:var(--dsw-alias-label-primary)}
+.dsh-sc-item-preview{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--dsw-alias-label-tertiary);font-size:12px;line-height:16px}
+.dsh-sc-rename{flex:none;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;background:transparent;border:0;border-radius:var(--dsw-radius-sm,6px);color:var(--dsw-alias-label-secondary);cursor:pointer}
+@media (hover:hover){.dsh-sc-rename{opacity:0}.dsh-sc-item:hover .dsh-sc-rename,.dsh-sc-item:focus-within .dsh-sc-rename{opacity:1}}
+.dsh-sc-rename:hover{color:var(--dsw-alias-label-primary);background:var(--dsw-alias-interactive-bg-hover)}
+.dsh-sc-rename-input{box-sizing:border-box;flex:1;min-width:0;height:28px;margin:0 5px;font:inherit;font-size:14px;color:var(--dsw-alias-label-primary);background:var(--dsw-alias-bg-base);border:1px solid var(--dsw-alias-state-business-primary,var(--dsw-alias-brand-primary));border-radius:var(--dsw-radius-sm,6px)}
+.dsh-sc-chip{flex:none;display:inline-flex;align-items:center;gap:5px;font-size:11px;line-height:16px;color:var(--dsw-alias-label-secondary);white-space:nowrap}
+.dsh-sc-chip.error{color:var(--dsw-alias-state-error-primary)}
 .dsh-sc-dot{width:6px;height:6px;border-radius:50%;background:var(--dsw-alias-label-tertiary);flex:none}
 .dsh-sc-dot.running{background:var(--dsw-alias-brand-primary);animation:dsh-sc-pulse 1.2s ease-in-out infinite}
 .dsh-sc-dot.error{background:var(--dsw-alias-state-error-primary)}
@@ -460,7 +479,7 @@ return {
     // sessions 服务可能比本插件晚就绪：用到时再取，别在 apply 里一次定死
     const getSessions = () => ctx.get('sessions') || ctx.sessions
     if (!slots) return
-    styles.insert(PANEL_CSS)
+    ctx.effect(() => styles.insert(PANEL_CSS), 'side-chat: panel styles')
 
     // 官方右侧栏（dsh-client-ui-sidebar-right）。把「侧边对话」注册成一个右栏 tab 类型，
     // 点击 ⤳ 或 /side 时在右栏打开；服务不可用时退回原来的浮层面板。
@@ -555,7 +574,7 @@ return {
         if (!ready) return undefined
         let held
         try {
-          held = getSessions().retain(chatId, { source: 'sidebarChat' })
+          held = getSessions().retain(chatId, { source: 'sidebarChat', facets: { conversation: true } })
           // 会话打开失败（历史文件问题/迁移中）：原生视图会是一列空对话，没有任何提示 → 这条退回自绘视图
           if (held && held.ready && typeof held.ready.catch === 'function') {
             held.ready.catch((err) => { onFail('这条侧对话打不开：' + String((err && err.message) || err), false) })
@@ -598,7 +617,11 @@ return {
       }, [reference])
       if (!reference) return React.createElement('div', { className: 'dsh-sc-native-loading' }, '正在打开…')
       return React.createElement('div', { className: 'dsh-sc-native', ref: boxRef },
-        React.createElement(tabProps.SessionProvider, { session: reference }, content))
+        React.createElement(tabProps.SessionProvider, { session: reference }, content),
+        p.draft ? React.createElement('div', { className: 'dsh-sc-draft-empty' },
+          React.createElement(SideChatGlyph, { size: 28 }),
+          React.createElement('strong', null, '侧边对话'),
+          React.createElement('span', null, '在这里继续提问，不会打断主对话。')) : null)
     }
 
     function SideToggle(props) {
@@ -641,7 +664,7 @@ return {
           else store.setOpen(true)
         },
       },
-        React.createElement('span', { className: 'dsh-sc-toggle-icon' }, '⤳'),
+        React.createElement(SideChatGlyph, { size: 16 }),
         activeCount > 0
           ? React.createElement('span', {
               className: 'dsh-sc-toggle-badge',
@@ -659,6 +682,10 @@ return {
       const [selectedId, setSelectedId] = React.useState(null)
       const [messages, setMessages] = React.useState([])
       const [input, setInput] = React.useState('')
+      const [draftSession, setDraftSession] = React.useState(null)
+      const [draftAttempt, setDraftAttempt] = React.useState(0)
+      const [creating, setCreating] = React.useState(false)
+      const createGuard = React.useRef(false)
       // 发送中标志：防回车连击/回车+按钮重复发同一段
       const [sending, setSending] = React.useState(false)
       const [notice, setNotice] = React.useState('')
@@ -682,8 +709,8 @@ return {
       // 问答通道的待答问题（callId + 问题定义）与当前作答草稿
       const [questions, setQuestions] = React.useState([])
       const [answerDraft, setAnswerDraft] = React.useState({})
-      // 列表页 / 对话页：默认列表，点某条进入对话（返回即列表）
-      const [view, setView] = React.useState('list')
+      // 右栏从草稿开始；不支持右栏的旧环境保留原列表入口。
+      const [view, setView] = React.useState(inline ? 'draft' : 'list')
       const [autoHide, setAutoHide] = React.useState(readAutoHide)
       const [modelParams, setModelParams] = React.useState(readModelParams)
       const [nativeFailed, setNativeFailed] = React.useState(nativeBroken)
@@ -732,8 +759,6 @@ return {
             }
             return res.chats
           })
-          // 不再自动选中第一条：面板默认停在列表页，点哪条进哪条
-          setSelectedId((cur) => (cur && res.chats.some((c) => c.id === cur) ? cur : null))
         } catch (err) {
           console.error('[side-chat] state 失败', err)
         }
@@ -781,12 +806,7 @@ return {
       }, [isOpen, timer, refreshState, refreshEvents])
 
       React.useEffect(() => {
-        if (chats.length === 0) {
-          setSelectedId(null)
-          setMessages([])
-          // 关掉最后一条后不留旧提示（比如「主对话正忙」）
-          setNotice('')
-        }
+        if (chats.length === 0) setMessages([])
       }, [chats])
 
       // 自动滚动：仅在消息真实变化/切换对话/重新打开/恢复时，且用户接近底部时跟随（B2 修复）
@@ -831,11 +851,27 @@ return {
           if (pendingChatId === selectedId) setPendingChatId(null)
           return
         }
-        if (pendingChatId !== selectedId) setView('list')
+        if (pendingChatId !== selectedId) {
+          setSelectedId(null)
+          setView('list')
+        }
       }, [view, selectedId, chats, pendingChatId])
 
+      React.useEffect(() => {
+        if (inline && view === 'draft' && !draftSession && sessionId) createChat()
+      }, [inline, view, sessionId, draftAttempt])
+
+      React.useEffect(() => {
+        if (!draftSession || !chats.some((c) => c.id === draftSession.id)) return
+        setDraftSession(null)
+        if (view === 'draft') {
+          setSelectedId(draftSession.id)
+          setView('chat')
+        }
+      }, [chats, draftSession, view])
+
       // 模型精确信息：只在生效模型变化时查一次
-      const infoChat = chats.find((c) => c.id === selectedId) || null
+      const infoChat = view === 'chat' ? chats.find((c) => c.id === selectedId) : undefined
       const routeSelectionForInfo = infoChat ? infoChat.selection : parseSelection(nextSelection)
       const infoProvider = routeSelectionForInfo && routeSelectionForInfo.provider
       const infoModel = routeSelectionForInfo && routeSelectionForInfo.model
@@ -903,7 +939,7 @@ return {
         )
       }
 
-      const selected = chats.find((c) => c.id === selectedId) || null
+      const selected = view === 'chat' ? chats.find((c) => c.id === selectedId) || null : null
 
       // 当前生效模型（选中对话 / 新建默认）。effort 档位要按模型精确查询，目录里只有名字。
       const routeKey = selected ? keyOfSelection(selected.selection) : nextSelection
@@ -946,32 +982,40 @@ return {
       }
 
       const createChat = async () => {
-        if (!sessionId) {
-          setNotice('请先打开一个会话')
-          return
-        }
+        if (!sessionId || createGuard.current) return
+        createGuard.current = true
+        setCreating(true)
         setNotice('')
         try {
           const chosen = parseSelection(nextSelection)
           if (chosen && nextEffort) chosen.reasoningEffort = nextEffort
-          const res = await host.call('sidechat/open', {
+          const opened = await host.call('sidechat/open', {
             mainSessionId: sessionId,
+            draft: inline,
             selection: chosen,
             inherit: nextInherit === 'none' ? undefined : nextInherit,
             autoHide,
             modelParams,
           })
-          if (res && res.ok) {
-            setPendingChatId(res.id)
-            setSelectedId(res.id)
-            setView('chat')
-            if (res.notice) setNotice(res.notice)
-            refreshState()
-          } else {
-            setNotice((res && res.error) || '创建失败')
+          if (!opened?.ok || !opened.id) {
+            setNotice('创建失败：' + (opened?.error || '无法取得侧对话'))
+            return
           }
+          if (inline) {
+            setDraftSession(opened)
+          } else {
+            setInput('')
+            setPendingChatId(opened.id)
+            setSelectedId(opened.id)
+            setView('chat')
+          }
+          if (opened.notice) setNotice(opened.notice)
+          refreshState()
         } catch (err) {
           setNotice('创建失败：' + String(err))
+        } finally {
+          createGuard.current = false
+          setCreating(false)
         }
       }
 
@@ -1128,8 +1172,8 @@ return {
       for (const group of models) {
         for (const model of group.models) knownModelKeys.add(group.provider + '::' + model.id)
       }
-      // 上下文来源只影响「下一条新建」，与当前选中的对话无关：所以始终显示，
-      // 否则有对话被自动选中后就再也没有入口改下一次的模式了。
+      // 列表页只修改下一条侧对话；对话页只修改当前会话。
+      const inheritLabels = { none: '独立上下文', recent: '继承最近', full: '继承完整' }
       const inheritPicker = React.createElement('select', {
         className: 'dsh-sc-select',
         'aria-label': '新建侧对话时使用的上下文',
@@ -1137,13 +1181,14 @@ return {
         value: nextInherit,
         onChange: (e) => setNextInherit(e.target.value),
       },
-        React.createElement('option', { value: 'none' }, '独立上下文'),
-        React.createElement('option', { value: 'recent' }, '继承最近'),
-        React.createElement('option', { value: 'full' }, '继承完整'),
+        React.createElement('option', { value: 'none' }, inheritLabels.none),
+        React.createElement('option', { value: 'recent' }, inheritLabels.recent),
+        React.createElement('option', { value: 'full' }, inheritLabels.full),
       )
       const pickerValue = selected ? keyOfSelection(selected.selection) : nextSelection
       const picker = models.length === 0 ? null : React.createElement('select', {
         className: 'dsh-sc-select',
+        'aria-label': '模型',
         title: selected ? '该侧对话使用的模型（切换后下一轮生效）' : '新建侧对话使用的模型（默认跟随主对话）',
         value: pickerValue,
         onChange: (e) => pickModel(e.target.value),
@@ -1166,7 +1211,6 @@ return {
         onChange: (e) => pickEffort(e.target.value),
       }, efforts.map((effort) => React.createElement('option', { key: effort.id, value: effort.id }, effort.name || effort.id)))
 
-      // 右侧栏里 tab 条已经写着「侧边对话」，正文头不再重复标题，只留一行说明 + 新建。
       const chatTitle = selected
         ? (typeof selected.title === 'string'
             ? selected.title
@@ -1176,7 +1220,8 @@ return {
       const nativeMissing = !inline ? '' : !getSessions() ? 'sessions 服务'
         : !props.SessionProvider ? 'SessionProvider' : typeof props.renderFactorySlot !== 'function' ? 'renderFactorySlot' : ''
       const nativeOk = inline && !nativeFailed && !nativeMissing
-      const useNative = nativeOk && view === 'chat' && Boolean(selectedId) && !failedChats[selectedId]
+      const nativeId = view === 'draft' ? draftSession?.id : view === 'chat' ? selectedId : null
+      const useNative = nativeOk && Boolean(nativeId) && !failedChats[nativeId]
       nativeActiveRef.current = useNative
       const head = React.createElement('div', { className: 'dsh-sc-head' },
         view !== 'list'
@@ -1184,24 +1229,17 @@ return {
               className: 'dsh-sc-btn dsh-sc-back',
               onClick: () => setView('list'),
               title: '返回对话列表',
-            }, '←')
+              'aria-label': '返回对话列表',
+            }, sideIcon('back'))
           : null,
         React.createElement('div', { className: 'dsh-sc-head-title' },
           view === 'chat'
-            ? React.createElement('span', { className: 'dsh-sc-head-chat' }, chatTitle)
+            ? React.createElement('span', { className: 'dsh-sc-head-chat', title: chatTitle }, chatTitle)
             : view === 'settings'
               ? React.createElement('span', { className: 'dsh-sc-head-chat' }, '设置')
-              : inline
-              ? React.createElement('span', { className: 'dsh-sc-head-sub' }, '并行会话 · 独立上下文')
-              : null,
-          inline || view !== 'list'
-            ? null
-            : React.createElement('span', { className: 'dsh-sc-head-name' }, '⤳ 侧边对话'),
-          inline || view !== 'list'
-            ? null
-            : React.createElement('span', { className: 'dsh-sc-head-sub' }, '并行会话 · 独立上下文'),
+              : React.createElement('span', { className: 'dsh-sc-section-label' }, inline ? '对话' : '侧边对话'),
         ),
-        useNative
+        view === 'chat' && useNative
           ? React.createElement(React.Fragment, null,
               React.createElement('button', {
                 className: 'dsh-sc-btn wide',
@@ -1215,19 +1253,25 @@ return {
                 title: '归档该侧对话（按 DSH 归档逻辑：停止运行并进归档列表，可在归档里找回）',
               }, '归档'))
           : null,
-        view === 'list' ? inheritPicker : null,
-        view === 'settings' || useNative ? null : picker,
-        view === 'settings' || useNative ? null : effortPicker,
+        view === 'chat' && !useNative ? picker : null,
+        view === 'chat' && !useNative ? effortPicker : null,
         view === 'list'
-          ? React.createElement('button', { className: 'dsh-sc-btn primary', onClick: createChat }, '＋ 新建')
+          ? React.createElement('button', {
+              className: 'dsh-sc-btn dsh-sc-new', disabled: creating,
+              onClick: () => {
+                if (!inline) { createChat(); return }
+                setNotice('')
+                setView('draft')
+              },
+            }, sideIcon('add'), '新建')
           : null,
         view === 'list'
           ? React.createElement('button', {
               className: 'dsh-sc-btn',
               onClick: () => setView('settings'),
-              title: '设置：自动隐藏、按模型设置参数',
-              'aria-label': '设置',
-            }, '⚙')
+              title: '侧边对话设置',
+              'aria-label': '侧边对话设置',
+            }, sideIcon('settings'))
           : null,
         inline ? null : React.createElement('button', {
           className: 'dsh-sc-btn',
@@ -1237,72 +1281,49 @@ return {
         inline ? null : React.createElement('button', { className: 'dsh-sc-btn', onClick: () => store.setOpen(false), title: '关闭面板' }, '✕'),
       )
 
-      const chipOf = (c) => {
-        const running = c.status === 'running'
-        const failed = Boolean(c.error)
-        const label = running ? '运行中' : failed ? '出错' : '空闲'
-        return React.createElement('span', {
-          className: 'dsh-sc-chip' + (failed ? ' error' : ''),
-        },
-          React.createElement('span', { className: 'dsh-sc-dot' + (running ? ' running' : failed ? ' error' : '') }),
-          label)
-      }
-
-      const list = React.createElement('div', { className: 'dsh-sc-list' },
-        chats.length === 0
-          ? React.createElement('div', { className: 'dsh-sc-empty' }, '还没有侧边对话\n点击「＋ 新建」，开一条不打扰主对话的并行会话')
-          : chats.map((c) => React.createElement('div', {
-              key: c.id,
-              className: 'dsh-sc-item' + (c.id === selectedId && view === 'chat' ? ' sel' : ''),
-              onClick: () => {
-                setSelectedId(c.id)
-                setView('chat')
-              },
-            },
-              React.createElement('div', { className: 'dsh-sc-item-title' },
-                renamingId === c.id
-                  ? React.createElement('input', {
-                      className: 'dsh-sc-rename-input',
-                      value: renameText,
-                      autoFocus: true,
-                      onClick: (e) => e.stopPropagation(),
-                      onChange: (e) => setRenameText(e.target.value),
-                      onKeyDown: (e) => {
-                        if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
-                          e.stopPropagation()
-                          commitRename(c.id)
-                        } else if (e.key === 'Escape') {
-                          e.stopPropagation()
-                          setRenamingId(null)
-                        }
-                      },
-                      onBlur: () => commitRename(c.id),
-                    })
-                  : React.createElement('span', { className: 'dsh-sc-item-name' },
-                      typeof c.title === 'string'
-                        ? c.title
-                        : c.title && typeof c.title === 'object' && typeof c.title.title === 'string'
-                          ? c.title.title
-                          : '侧对话',
-                      c.inheritMode
-                        ? React.createElement('span', { className: 'dsh-sc-item-tag' }, c.inheritMode === 'full' ? '继承·完整' : '继承·最近')
-                        : null,
-                    ),
-                renamingId === c.id
-                  ? null
-                  : React.createElement('button', {
+      const list = chats.length === 0
+        ? React.createElement('div', { className: 'dsh-sc-list-empty' },
+            React.createElement('strong', null, '还没有侧边对话'),
+            React.createElement('span', null, '点击「新建」开始一条不打扰主对话的并行会话。'))
+        : React.createElement('div', { className: 'dsh-sc-list' }, chats.map((c) => {
+            const title = typeof c.title === 'string' ? c.title : c.title && typeof c.title.title === 'string' ? c.title.title : '侧对话'
+            const status = c.status === 'running' ? '运行中' : c.error ? '出错' : ''
+            return React.createElement('div', { key: c.id, className: 'dsh-sc-item' },
+              renamingId === c.id
+                ? React.createElement('input', {
+                    className: 'dsh-sc-rename-input',
+                    'aria-label': '侧对话名称',
+                    value: renameText,
+                    autoFocus: true,
+                    onChange: (e) => setRenameText(e.target.value),
+                    onKeyDown: (e) => {
+                      if (e.nativeEvent.isComposing) return
+                      if (e.key === 'Enter') commitRename(c.id)
+                      else if (e.key === 'Escape') setRenamingId(null)
+                    },
+                    onBlur: () => commitRename(c.id),
+                  })
+                : React.createElement(React.Fragment, null,
+                    React.createElement('button', {
+                      className: 'dsh-sc-item-open',
+                      type: 'button',
+                      title: title + (c.inheritMode === 'full' ? ' · 继承完整' : c.inheritMode === 'recent' ? ' · 继承最近' : ''),
+                      onClick: () => { setSelectedId(c.id); setView('chat') },
+                    },
+                      React.createElement(SideChatGlyph, { size: 16 }),
+                      React.createElement('span', { className: 'dsh-sc-item-title' },
+                        React.createElement('span', { className: 'dsh-sc-item-name' }, title),
+                        React.createElement('span', { className: 'dsh-sc-item-preview' }, c.lastPreview || '还没有消息')),
+                      status ? React.createElement('span', { className: 'dsh-sc-chip' + (status === '出错' ? ' error' : '') },
+                        React.createElement('span', { className: 'dsh-sc-dot ' + (status === '出错' ? 'error' : 'running') }), status) : null),
+                    React.createElement('button', {
                       className: 'dsh-sc-rename',
+                      type: 'button',
+                      'aria-label': '重命名：' + title,
                       title: '重命名这条侧对话',
-                      onClick: (e) => {
-                        e.stopPropagation()
-                        startRename(c)
-                      },
-                    }, '✎'),
-                React.createElement('span', { className: 'dsh-sc-item-preview' }, c.lastPreview || (c.status === 'running' ? '正在思考…' : '还没有消息')),
-              ),
-              chipOf(c),
-            )),
-      )
+                      onClick: () => startRename(c),
+                    }, sideIcon('edit'))))
+          }))
 
       const traceBox = running || trace.length
         ? React.createElement('div', { className: 'dsh-sc-trace' },
@@ -1525,16 +1546,34 @@ return {
             onAutoHide: toggleAutoHide,
           })
         : null
-      const listPage = view === 'list' ? React.createElement('div', { className: 'dsh-sc-listpage' }, list) : null
+      const nextModel = parseSelection(nextSelection)
+      const nextModelLabel = models.find((group) => group.provider === nextModel?.provider)
+        ?.models.find((model) => model.id === nextModel?.model)?.name
+      const draftModel = nextModelLabel || nextModel?.model || '跟随主对话'
+      const optionFields = (disabled) => React.createElement('fieldset', { className: 'dsh-sc-option-fields', disabled },
+        React.createElement('label', null, '上下文', inheritPicker),
+        picker && React.createElement('label', null, '模型', picker),
+        effortPicker && React.createElement('label', null, '推理强度', effortPicker))
+      const listPage = view === 'list' ? React.createElement('div', { className: 'dsh-sc-listpage' },
+        React.createElement('details', { className: 'dsh-sc-options' },
+          React.createElement('summary', { className: 'dsh-sc-options-toggle' },
+            sideIcon('chevron'), '新建选项',
+            React.createElement('span', { className: 'dsh-sc-option-value' },
+              inheritLabels[nextInherit] + ' · ' + draftModel)),
+          optionFields(creating),
+          inline ? React.createElement('p', { className: 'dsh-sc-draft-note' },
+            draftSession ? '已有空白侧聊会保留；这些设置用于下一条。' : '设置用于下一条新准备的侧聊。') : null),
+        list) : null
 
       const nativeBody = useNative
         ? React.createElement(NativeChat, {
-            key: selectedId,
+            key: nativeId,
             tabProps: props,
             mainSessionId: sessionId,
-            chatId: selectedId,
+            chatId: nativeId,
+            draft: view === 'draft',
             onFail: (msg, permanent) => {
-              const failedId = selectedId
+              const failedId = nativeId
               if (permanent) {
                 nativeBroken = true
                 setNativeFailed(true)
@@ -1549,7 +1588,7 @@ return {
         : null
 
       const noticeBar = notice
-        ? React.createElement('div', { className: isErrorText(notice) ? 'dsh-sc-error' : 'dsh-sc-notice' }, notice)
+        ? React.createElement('div', { className: isErrorText(notice) ? 'dsh-sc-error' : 'dsh-sc-notice', role: isErrorText(notice) ? 'alert' : 'status' }, notice)
         : (inline && view === 'chat' && nativeMissing
             ? React.createElement('div', { className: 'dsh-sc-notice' }, '原生对话视图未启用：当前环境缺少 ' + nativeMissing)
             : null)
@@ -1559,12 +1598,34 @@ return {
         : null
 
       if (inline) {
+        const draft = view === 'draft'
+        const retryDraft = () => {
+          setNotice('')
+          if (nativeId) {
+            setNativeFailed(false)
+            nativeBroken = false
+            setFailedChats((cur) => Object.assign({}, cur, { [nativeId]: false }))
+          } else {
+            setDraftAttempt((value) => value + 1)
+          }
+        }
+        const draftHeader = React.createElement('div', { className: 'dsh-sc-draft-tools' },
+          React.createElement('button', {
+            className: 'dsh-sc-btn', type: 'button',
+            title: '侧边对话列表', 'aria-label': '侧边对话列表',
+            onClick: () => { setNotice(''); setView('list') },
+          }, sideIcon('list')))
+        const draftWaiting = draft && !useNative && React.createElement('div', { className: 'dsh-sc-list-empty' },
+          nativeMissing ? '当前环境不支持右栏原生聊天。'
+            : creating || (!notice && !nativeId) ? '正在打开侧边对话…'
+              : React.createElement('button', { className: 'dsh-sc-btn', type: 'button', onClick: retryDraft }, '重试'))
         return React.createElement('div', { className: 'dsh-sc-tabbody' },
-          head,
+          draft ? draftHeader : head,
           listPage,
           settingsPage,
           noticeBar,
           selectedError,
+          draftWaiting,
           useNative ? nativeBody : view === 'chat' ? body : null,
           useNative ? null : view === 'chat' ? foot : null,
         )
@@ -1770,7 +1831,9 @@ return {
 
     /** 官方右侧栏 tab 正文：复用同一套内容，只是不再浮在页面上。 */
     function SideChatTabBody(props) {
-      return React.createElement(SidePanel, Object.assign({}, props, { inline: true }))
+      const info = typeof props.useTabInfo === 'function' ? props.useTabInfo() : undefined
+      if (info?.tab?.visible === false) return null
+      return React.createElement(SidePanel, Object.assign({}, props, { inline: true, key: props.sessionId }))
     }
 
     /** 右栏「开始」页里的入口框图标（与同排其它条目的 22/26px 描边图标同款）。 */
@@ -1785,6 +1848,21 @@ return {
         React.createElement('line', { x1: 13.2, y1: 3.6, x2: 13.2, y2: 18.4 }),
         React.createElement('path', { d: 'M15.9 8.6l2 2-2 2' }),
       )
+    }
+
+    function sideIcon(name) {
+      const paths = {
+        add: 'M8 3v10M3 8h10',
+        back: 'M12.5 8h-9m4-4-4 4 4 4',
+        chevron: 'm6.5 4.5 3.5 3.5-3.5 3.5',
+        edit: 'm3.2 10.8-.7 2.7 2.7-.7 7.5-7.5-2-2Zm6.5-6.5 2 2',
+        list: 'M3 4h10M3 8h10M3 12h7',
+        settings: 'M3 4h10M3 8h10M3 12h10M6 2.5v3M10 6.5v3M6 10.5v3',
+      }
+      return React.createElement('svg', {
+        width: 14, height: 14, viewBox: '0 0 16 16', fill: 'none', stroke: 'currentColor',
+        strokeWidth: 1.35, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': 'true', focusable: 'false',
+      }, React.createElement('path', { d: paths[name] }))
     }
 
     // ---- Slot 注册 ----

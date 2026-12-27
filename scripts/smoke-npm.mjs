@@ -39,6 +39,7 @@ ok(Array.isArray(sideChatHost.inject) && sideChatHost.inject.includes('webServer
 
 const routes = []
 const effects = []
+const listeners = new Map()
 const webServer = {
   register(route) {
     if (routes.some((r) => r.kind === route.kind && r.path === route.path)) {
@@ -54,7 +55,7 @@ const webServer = {
 const services = {
   agents: { get: () => undefined, create: async () => { throw new Error('不应创建') } },
   sessions: { get: () => undefined, flush: async () => {} },
-  sessionQuery: { readSession: async () => ({ events: [] }) },
+  sessionQuery: { listSessions: async () => [], readSession: async () => ({ events: [] }) },
   commands: { register: () => {} },
   workspaceRegistry: { archiveSession: async () => {} },
 }
@@ -62,8 +63,9 @@ const ctx = {
   get(name) {
     return name === 'webServer' ? webServer : services[name]
   },
-  on() {
-    return () => {}
+  on(name, callback) {
+    listeners.set(name, callback)
+    return () => listeners.delete(name)
   },
   effect(fn) {
     const disposer = fn()
@@ -153,7 +155,10 @@ async function callRoute(path, rawBody) {
     ctx: {},
   }
   const realGet = services.agents.get
-  services.agents.get = () => fakeAgent
+  const sent = []
+  services.agents.get = (id) => id === 'm1' || id.startsWith('side-')
+    ? { ...fakeAgent, send: (message) => sent.push({ id, text: message.content[0].text }) }
+    : undefined
   services.agents.create = async () => ({ dispose: async () => {} })
   const openRes = await callRoute('/sidechat-api/sidechat/open', Buffer.from(JSON.stringify({ mainSessionId: 'm1' })))
   const st1 = await callRoute('/sidechat-api/sidechat/state', Buffer.from(JSON.stringify({ mainSessionId: 'm1' })))
@@ -161,6 +166,36 @@ async function callRoute(path, rawBody) {
   ok(openRes.json.ok === true, '回归前置：open(m1) 成功', JSON.stringify(openRes.json))
   ok(st1.json.openSignal === 1, 'state(m1).openSignal = 1', JSON.stringify(st1.json))
   ok(st2.json.openSignal === 0, 'state(m2).openSignal = 0（换会话不误触发）', JSON.stringify(st2.json))
+  const sendFirst = (mainSessionId) => callRoute('/sidechat-api/sidechat/send',
+    Buffer.from(JSON.stringify({ mainSessionId, id: openRes.json.id, text: '侧边草稿' })))
+  ok(sent.length === 0, '创建侧对话本身不会发送消息')
+  const other = await sendFirst('m2')
+  ok(other.json.ok === false && sent.length === 0, '侧聊首条拒绝跨主会话发送')
+  const first = await sendFirst('m1')
+  ok(first.json.ok === true && sent.length === 1 && sent[0].id === openRes.json.id && sent[0].text === '侧边草稿',
+    '首条消息只发送到创建出的侧会话，不发到主会话')
+  const created = []
+  services.agents.create = async (options) => {
+    created.push(options)
+    return { dispose: async () => {} }
+  }
+  const request = async (method, args = {}) => (await callRoute('/sidechat-api/sidechat/' + method,
+    Buffer.from(JSON.stringify({ mainSessionId: 'm1', ...args })))).json
+  const [draft1, draft2] = await Promise.all([request('open', { draft: true }), request('open', { draft: true })])
+  const idle = await request('state')
+  ok(created.length === 1 && draft1.id === draft2.id && draft1.id !== 'm1' && created[0].meta.origin === 'side',
+    '并发打开复用同一个独立原生侧会话')
+  ok(sent.length === 1 && idle.openSignal === st1.json.openSignal && idle.draftId === draft1.id
+    && !idle.chats.some((chat) => chat.id === draft1.id), '打开草稿不发消息、不弹窗、不进历史')
+  listeners.get('session/event')({ id: draft1.id }, { type: 'user/message', data: { source: { kind: 'runtime' } } })
+  ok((await request('state')).draftId === draft1.id, '系统注入不会让草稿进入历史')
+  listeners.get('session/event')({ id: draft1.id }, { type: 'agent/inbox/spliced', data: {
+    inserted: [{ source: { kind: 'user-rpc' }, content: [{ type: 'image' }] }],
+  } })
+  const used = await request('state')
+  ok(used.draftId === null && used.chats.some((chat) => chat.id === draft1.id), '原生附件单发也进入侧聊历史')
+  const nextDraft = await request('open', { draft: true })
+  ok(nextDraft.ok && nextDraft.id !== draft1.id, '使用后可以准备下一条独立草稿')
   services.agents.get = realGet
 }
 {
@@ -216,12 +251,16 @@ globalThis.document = {
     return {
       tag,
       attrs: {},
+      remove() {
+        const at = styleTags.indexOf(this)
+        if (at !== -1) styleTags.splice(at, 1)
+      },
       setAttribute(k, v) { this.attrs[k] = v },
       set textContent(v) { this._text = v },
       get textContent() { return this._text },
     }
   },
-  querySelectorAll() { return [] },
+  querySelectorAll() { return styleTags.slice() },
 }
 // 间接 eval：bundle 顶层引用 window（globalThis 解析）
 ;(0, eval)(bundle)
@@ -250,6 +289,7 @@ ok(styleTags.length === 0, '工厂阶段不注入样式（懒加载语义）')
 
 // apply 冒烟：stub slots + 无 timer（静态路径真实情况）
 let slotCalls = 0
+let disposeStyle
 const slotsStub = {
   inject() {
     slotCalls += 1
@@ -263,7 +303,8 @@ const clientCtx = {
   on() {
     return () => {}
   },
-  effect() {
+  effect(fn) {
+    disposeStyle = fn()
     return () => {}
   },
 }
@@ -272,6 +313,10 @@ ok(slotCalls === 2, 'apply 注册两个 slot（header.actions + shell.overlay）
 ok(styleTags.length === 1, 'apply 注入面板样式（DOM <style> shim）')
 ok(styleTags[0] && styleTags[0].attrs['data-plugin'] === 'dsh-side-chat', '样式标签带 data-plugin')
 ok(styleTags[0] && /dsh-sidechat-panel/.test(styleTags[0].textContent), '样式内容为 PANEL_CSS')
+pluginExports.apply(clientCtx)
+ok(styleTags.length === 1, '重载不叠加旧样式')
+disposeStyle()
+ok(styleTags.length === 0, '卸载清理面板样式')
 
 // host shim 静态检查：fetch 路由前缀正确（不真正发请求）
 const hostSrc = bundle.match(/const host = \{[\s\S]*?\n    \}/)

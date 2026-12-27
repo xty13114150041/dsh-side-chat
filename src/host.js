@@ -25,6 +25,7 @@ function createSideChatService(services, config) {
 
   /** @type {Map<string, {sideId:string, sessionId:string, mainSessionId:string, title:string, status:string, error:string|null, handle:object, updatedAt:number, bringingBack:boolean, lastPreview:string}>} */
   const sideChats = new Map()
+  const openingDrafts = new Map()
   let counter = 0
   let version = 0
   // 自动隐藏：开 = 侧会话靠「归档」藏在会话列表之外（默认）；关 = 不归档，原生输入框可直接用。
@@ -54,6 +55,28 @@ function createSideChatService(services, config) {
   function entryOf(mainSessionId, sideId) {
     const entry = sideChats.get(sideId)
     return entry && entry.mainSessionId === mainSessionId ? entry : undefined
+  }
+
+  function draftOf(mainSessionId) {
+    for (const entry of sideChats.values()) {
+      if (entry.mainSessionId === mainSessionId && entry.draft) return entry
+    }
+  }
+
+  function hasUserInput(event) {
+    if (!event) return false
+    const inputs = event.type === 'user/message' ? [event.data]
+      : event.type === 'agent/inbox/spliced' && Array.isArray(event.data?.inserted) ? event.data.inserted : []
+    return inputs.some((message) => message?.source?.kind === 'user-rpc'
+      || (message?.source?.kind === 'user' && !String(message.id).startsWith('side-sum-')))
+  }
+
+  function onSessionEvent(sessionId, event) {
+    const entry = sideChats.get(sessionId)
+    if (!entry?.draft || !hasUserInput(event)) return
+    entry.draft = false
+    entry.updatedAt = Date.now()
+    bumpVersion()
   }
 
   function textOf(content) {
@@ -174,6 +197,9 @@ function createSideChatService(services, config) {
         }
         const events = snapshot && Array.isArray(snapshot.events) ? snapshot.events : []
         if (excluded.has(id) || closedByUser.has(id)) continue
+        const draft = id.startsWith('side-draft-') && !events.some(hasUserInput)
+        // 只恢复一个未使用草稿；旧的空记录不占名额，也不进历史。
+        if (draft && (!snapshot || draftOf(mainSessionId))) continue
         // 路由：优先最近一次 request/header；只有 model/selection 没跑过请求的会话回退到它
         // 路由：request/header 与 model/selection 都记录 seq，取较新的那条
         // （用户切过模型但还没跑下一轮就重启时，model/selection 才是最新的）
@@ -298,6 +324,7 @@ function createSideChatService(services, config) {
           selection: undefined,
           inheritMode,
           restored: true,
+          draft,
           // 磁盘上它多半还是归档状态（上次运行时藏起来的），先按「已归档」记；下面按 autoHide 校正
           hidden: true,
         })
@@ -795,7 +822,20 @@ function createSideChatService(services, config) {
   /** 创建一条侧对话：真实 agent 会话，继承主会话组合；模型默认继承主会话，也可指定。
    *  inherit = 'recent' | 'full'（或 true）时，把主对话的对话文字作为背景注入；
    *  工具调用不继承。 */
-  async function open(mainSessionId, firstMessage, selection, inherit, wantAutoHide, modelParams) {
+  async function prepareDraft(mainSessionId, selection, inherit, wantAutoHide, modelParams) {
+    const existing = openingDrafts.get(mainSessionId)
+    if (existing) return existing
+    const pending = (async () => {
+      await restoreFor(mainSessionId)
+      const draft = draftOf(mainSessionId)
+      if (draft) return { ok: true, id: draft.sideId, inheritMode: draft.inheritMode }
+      return open(mainSessionId, undefined, selection, inherit, wantAutoHide, modelParams, true)
+    })()
+    openingDrafts.set(mainSessionId, pending)
+    try { return await pending } finally { openingDrafts.delete(mainSessionId) }
+  }
+
+  async function open(mainSessionId, firstMessage, selection, inherit, wantAutoHide, modelParams, draft = false) {
     setAutoHide(wantAutoHide)
     const mainAgent = agents.get(mainSessionId)
     if (!mainAgent) return { ok: false, error: '主会话不在线' }
@@ -805,7 +845,7 @@ function createSideChatService(services, config) {
     }
     if (count >= config.maxSide) return { ok: false, error: '侧边对话数量已达上限（' + config.maxSide + '）' }
     counter += 1
-    const sideId = 'side-' + Date.now() + '-' + counter
+    const sideId = (draft ? 'side-draft-' : 'side-') + Date.now() + '-' + counter
     const title = '侧对话 #' + counter
     // 经 agents.create 创建：注册表以自身真实 ctx 作为 ownerCtx（沙箱 ctx 不暴露 fiber，
     // 不能直接传给 agentLoop.createAgent）；句柄由我们显式 dispose 回收。
@@ -872,6 +912,7 @@ function createSideChatService(services, config) {
       meta: {
         cwd: mainAgent.session.header.cwd,
         parentSession: mainSessionId,
+        ...(draft ? { origin: 'side' } : {}),
         agentPreset: effectivePreset,
       },
       agentOptions: {
@@ -903,6 +944,7 @@ function createSideChatService(services, config) {
       lastPreview: '',
       selection: initialSelection,
       inheritMode: inherited ? inherited.mode : null,
+      draft,
       hidden: false,
     }
     sideChats.set(sideId, entry)
@@ -929,10 +971,10 @@ function createSideChatService(services, config) {
         }
       }
     }
-    openSignals.set(mainSessionId, (openSignals.get(mainSessionId) || 0) + 1)
+    if (!draft) openSignals.set(mainSessionId, (openSignals.get(mainSessionId) || 0) + 1)
     bumpVersion()
     // 创建即归档：从会话列表/搜索中隐藏（归档只是列表记账，不影响 agent 生命周期）
-    if (workspaceRegistry && autoHide) {
+    if (workspaceRegistry && autoHide && !draft) {
       try {
         await workspaceRegistry.archiveSession(sideId)
         const created = sideChats.get(sideId)
@@ -1034,7 +1076,7 @@ function createSideChatService(services, config) {
     sweepHidden(mainSessionId)
     const chats = []
     for (const entry of sideChats.values()) {
-      if (entry.mainSessionId !== mainSessionId) continue
+      if (entry.mainSessionId !== mainSessionId || entry.draft) continue
       chats.push({
         id: entry.sideId,
         title: entry.title,
@@ -1052,7 +1094,7 @@ function createSideChatService(services, config) {
       })
     }
     chats.sort((a, b) => a.updatedAt - b.updatedAt)
-    return { chats, version, openSignal: openSignals.get(mainSessionId) || 0 }
+    return { chats, draftId: draftOf(mainSessionId)?.sideId || null, version, openSignal: openSignals.get(mainSessionId) || 0 }
   }
 
   /** 面板消息流：只保留真实用户输入与助手回复，过滤系统注入与总结请求。 */
@@ -1352,7 +1394,7 @@ function createSideChatService(services, config) {
     }
   }
 
-  return { open, send, state, focus, events, bringBack, close, stop, answer, questionRequest, modelCatalog, modelInfo, selectModel, rename, usage, onAgentStatus, onAgentError, disposeAll }
+  return { open, prepareDraft, send, state, focus, events, bringBack, close, stop, answer, questionRequest, modelCatalog, modelInfo, selectModel, rename, usage, onAgentStatus, onAgentError, onSessionEvent, disposeAll }
 }
 
 return {
@@ -1399,6 +1441,7 @@ return {
     // ---- 事件监听：状态同步 ----
     ctx.on('agent/status', ({ agent, status }) => sideChat.onAgentStatus(agent.id, status))
     ctx.on('agent/error', ({ agent, error }) => sideChat.onAgentError(agent.id, error))
+    ctx.on('session/event', (session, event) => sideChat.onSessionEvent(session.id, event))
     // 问答通道：侧对话调 ask_user_question 时，作为 waterfall 应答者接住问题交给面板
     ctx.on('user-questions/request', (request, next) => sideChat.questionRequest(request, next))
 
@@ -1407,6 +1450,9 @@ return {
       const mainSessionId = strArg(args, 'mainSessionId')
       const firstMessage = args && typeof args.firstMessage === 'string' ? args.firstMessage : ''
       if (!mainSessionId) return { ok: false, error: '缺少主会话 ID' }
+      if (args?.draft === true) {
+        return sideChat.prepareDraft(mainSessionId, args.selection, args.inherit, args.autoHide, args.modelParams)
+      }
       // inherit 可以是 'recent' / 'full'（旧调用方传 true 视为 recent）
       return sideChat.open(mainSessionId, firstMessage, args && args.selection, args && args.inherit, args && args.autoHide, args && args.modelParams)
     })
