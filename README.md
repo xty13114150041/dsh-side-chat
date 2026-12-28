@@ -35,40 +35,16 @@ DSH 侧边对话插件 —— **并行侧边对话**：在主对话之外开一�
 
 ## 安装
 
-### 方式一：动态 Cordis 插件（开发调试，即改即生效）
+适用于 DSH 0.4.0-rc.1。打开 DSH「插件 → 添加插件」，粘贴 [GitHub Release 安装包](https://github.com/xty13114150041/dsh-side-chat/releases/download/v0.1.6/dsh-side-chat.tgz) 的地址。这个安装包不需要额外构建，也不需要单独填 API 密钥。
 
-通过 **DSH 动态 Cordis 插件**流程加载（免构建、免 npm 依赖）：
+命令行也可以使用：
 
-1. 在 DSH Web 会话中打开动态插件定义界面（cordis 插件工具）。
-2. 新建插件：
-   - **Host 半体**：粘贴 [`src/host.js`](src/host.js) 的完整内容。
-   - **Client 半体**：粘贴 [`src/client.js`](src/client.js) 的完整内容。
-   - idPrefix 建议 `side`，名称 `DSH Side Chat`。
-3. 运行该插件，在浏览器中批准 Client 半体授权。
-4. 刷新页面：会话标题栏右侧出现「⤳」入口。
+```bash
+dsh plugin --profile web add https://github.com/xty13114150041/dsh-side-chat/releases/download/v0.1.6/dsh-side-chat.tgz
+```
 
-### 方式二：npm 包安装（正式，跨重启持久）
+开发者可运行 `npm run build` 生成预构建文件，运行 `npm run check` 和 `npm run smoke` 自查。
 
-1. 在 DSH **profiles 目录**安装包（与 web/headless profile 共享的 node_modules）：
-
-   ```bash
-   cd "$DSH_HOME/profiles"        # 例如 C:\Users\Lenovo\.dsh\profiles
-   npm install dsh-side-chat
-   ```
-
-2. 把包注册为 **bundle**（与官方 client 插件、dsh-vision 同款机制）：在目标 profile 的 `package.json`（如 `profiles/web/package.json`）的 `dsh.profile.bundles` 里加一项：
-
-   ```json
-   "dsh": {
-     "profile": {
-       "bundles": ["@deepseek-ai/dsh-base", "@deepseek-ai/dsh-web-app", "dsh-side-chat"]
-     }
-   }
-   ```
-
-   包内自带的 `cordis.patch.yml` 会在启动时自动插入加载行——**不要**再往 profile 的 `cordis.patch.yml` 里手动加行，否则重复注册会崩溃。
-
-3. 重启 DSH 即生效。
 
 机制：包内 `dsh.client` 元数据声明了浏览器半体，DSH 的 client-modules 自动将其编入启动清单（`window.__DSH_BOOT__`）并从 `/plugins/dsh-side-chat/client.js` 加载；Host 半体把 RPC 桥接为 `/sidechat-api/*` HTTP 路由。npm 路径与动态路径共用同一份 `src/` 源码，行为一致；`lib/` 为构建产物（`npm run build` 生成，`npm run check` / `npm run smoke` 做语法与适配器冒烟验证）。
 

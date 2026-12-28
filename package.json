@@ -1,8 +1,11 @@
 {
   "name": "dsh-side-chat",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "DSH Side Chat — 并行侧边对话插件：真实并行 agent 会话、独立上下文、摘要带回主对话。",
   "license": "MIT",
+  "contributors": ["xty13114150041"],
+  "repository": { "type": "git", "url": "https://github.com/xty13114150041/dsh-side-chat.git" },
+  "engines": { "dsh": "^0.4.0-rc.1" },
   "main": "lib/index.js",
   "exports": {
     ".": "./lib/index.js",
